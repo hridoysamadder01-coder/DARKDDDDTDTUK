@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import type { Engine } from '../../types'
 import { engines } from '../../data/engines'
@@ -17,8 +17,71 @@ interface Props {
 
 const short = (e: Engine) => e.name.split('//')[0].trim()
 
+// A fixed, illustrative demo deadline; never creates a real order or charge.
+const DSE_DEADLINE = Date.parse('2026-12-23T23:59:00+06:00')
+function dseTime(now: number) {
+  const seconds = Math.max(0, Math.ceil((DSE_DEADLINE - now) / 1000))
+  const format = (n: number) => String(n).padStart(2, '0')
+  return seconds === 0 ? 'DEMO WINDOW CLOSED' : [
+    Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60,
+  ].map(format).join(':')
+}
+
+function DsePreview({ onClose, now }: { onClose: () => void; now: number }) {
+  const [step, setStep] = useState<0 | 1 | 2>(0)
+  useEffect(() => {
+    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', escape)
+    return () => window.removeEventListener('keydown', escape)
+  }, [onClose])
+  return (
+    <motion.div className="modal-backdrop" onClick={onClose}
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <motion.div className="modal framed" onClick={e => e.stopPropagation()}
+        initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 14 }} role="dialog" aria-modal="true" aria-label="DSE tick data demo preview">
+        <button className="close" onClick={onClose} aria-label="Close">✕</button>
+        <div className="m-sub">DSE // MARKET DATA PREVIEW · DEMO ONLY</div>
+        <GlitchText as="h3" text={['DSE // 5 YEARS TICK DATA', 'ACCESS PREVIEW', 'DEMO COMPLETE'][step]} intensity={0.12} />
+        <div className="meta mt8">
+          <span className="chip amber">STEP {step + 1} OF 3</span>
+          <span className="chip">DHAKA TIME · UTC+06</span>
+        </div>
+        <div className="spec-grid" style={{ marginTop: 16 }}>
+          <div className="cell"><div className="k">MARKET</div><div className="v">DHAKA STOCK EXCHANGE</div></div>
+          <div className="cell"><div className="k">COVERAGE REQUEST</div><div className="v">5 YEARS · TICK DATA</div></div>
+          <div className="cell"><div className="k">DEMO LIST PRICE</div><div className="v"><del>$499 USD</del></div></div>
+          <div className="cell"><div className="k">DEMO DISCOUNT PRICE</div><div className="v">$320 USD · SAVE $179</div></div>
+          <div className="cell"><div className="k">DEMO WINDOW · DEC 23, 11:59 PM DHAKA</div><div className="v" aria-live="off">{dseTime(now)}</div></div>
+          <div className="cell"><div className="k">TRANSACTION</div><div className="v">NO PAYMENT · NO ORDER</div></div>
+        </div>
+        <p className="m-desc">{[
+          'Explore the intended quote for historical tick data, research and backtesting. Actual coverage, availability and data licensing must be confirmed.',
+          'Preview the access workflow. This screen is illustrative: there is no reservation, payment, download or confirmed dataset.',
+          'The walkthrough is complete. No order was created, no payment was taken, and no data was delivered.',
+        ][step]}</p>
+        <div className="m-actions">
+          <button className="btn ghost" onClick={step === 0 || step === 2 ? onClose : () => setStep(0)}>
+            {step === 1 ? '◂ BACK' : '◂ RETURN TO DIRECTORY'}
+          </button>
+          {step < 2 && <button className="btn primary" onClick={() => setStep(step === 0 ? 1 : 2)}>
+            {step === 0 ? 'PREVIEW ACCESS ▸' : 'COMPLETE DEMO ▸'}
+          </button>}
+        </div>
+      </motion.div>
+    </motion.div>
+  )
+}
+
+
 export default function Terminal({ onInitiate }: Props) {
   const [detail, setDetail] = useState<Engine | null>(null)
+  const [dseOpen, setDseOpen] = useState(false)
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   const target = engines.find((e) => e.isTarget)!
   const others = engines.filter((e) => !e.isTarget)
@@ -61,19 +124,22 @@ export default function Terminal({ onInitiate }: Props) {
 
       <div className="section-label">MARKET DATA // HISTORICAL TICK DATA</div>
       <div className="grid">
-        <div className="card" aria-label="DSE 5 Years Tick Data — indicative price 320 USD">
+        <div className="card" role="button" tabIndex={0} onClick={() => setDseOpen(true)}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDseOpen(true) } }}
+          aria-label="DSE 5 Years Tick Data — open demo preview">
           <span className="idx">#16</span>
           <div className="cname">DSE // 5 YEARS TICK DATA</div>
           <div className="meta">
             <span className="chip">DHAKA STOCK EXCHANGE</span>
             <span className="chip">5 YEARS</span>
-            <span className="chip amber">COVERAGE PENDING</span>
+            <span className="chip amber">DEMO OFFER · COVERAGE PENDING</span>
           </div>
           <div className="desc">Historical tick data for quantitative research and backtesting. Exact coverage and availability must be confirmed.</div>
           <div className="foot">
-            <span className="price-tag">$320<em>USD</em></span>
-            <span className="chip amber">INDICATIVE PRICE · NOT FOR PURCHASE</span>
+            <span className="price-tag"><del style={{ fontSize: 13, opacity: 0.65, marginRight: 8 }}>$499</del>$320<em>USD</em></span>
+            <span className="view">VIEW ACCESS ▸</span>
           </div>
+          <div className="meta" style={{ marginTop: 10 }}><span className="chip amber">DEMO ENDS 11:59 PM DHAKA · {dseTime(now)}</span></div>
         </div>
       </div>
 
@@ -87,6 +153,7 @@ export default function Terminal({ onInitiate }: Props) {
       <div className="section-label">END OF DIRECTORY // SECURE INDEX</div>
 
       <AnimatePresence>
+        {dseOpen && <DsePreview key="dse-preview" onClose={() => setDseOpen(false)} now={now} />}
         {detail && (
           <DetailModal
             engine={detail}
