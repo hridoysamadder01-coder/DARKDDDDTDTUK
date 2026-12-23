@@ -61,18 +61,18 @@ export default function Terminal({ onInitiate }: Props) {
 
       <div className="section-label">MARKET DATA // HISTORICAL TICK DATA</div>
       <div className="grid">
-        <div className="card" aria-label="DSE 5 Years Tick Data — 320 USD — demo listing">
+        <div className="card" aria-label="DSE 5 Years Tick Data — indicative price 320 USD">
           <span className="idx">#16</span>
           <div className="cname">DSE // 5 YEARS TICK DATA</div>
           <div className="meta">
             <span className="chip">DHAKA STOCK EXCHANGE</span>
             <span className="chip">5 YEARS</span>
-            <span className="chip amber">DEMO LISTING</span>
+            <span className="chip amber">COVERAGE PENDING</span>
           </div>
-          <div className="desc">Historical tick-level market data concept for quantitative research and backtesting. Dataset availability and coverage are not verified.</div>
+          <div className="desc">Historical tick data for quantitative research and backtesting. Exact coverage and availability must be confirmed.</div>
           <div className="foot">
             <span className="price-tag">$320<em>USD</em></span>
-            <span className="chip amber">SIMULATION ONLY · NO PAYMENT</span>
+            <span className="chip amber">INDICATIVE PRICE · NOT FOR PURCHASE</span>
           </div>
         </div>
       </div>
