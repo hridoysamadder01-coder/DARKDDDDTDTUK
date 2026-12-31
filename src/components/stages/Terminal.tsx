@@ -27,6 +27,16 @@ function dseTime(now: number) {
   ].map(format).join(':')
 }
 
+// Fixed offer-preview deadline; no order or payment is created.
+const ULTRA_DEADLINE = Date.parse('2026-12-31T18:33:08.820Z')
+function ultraTime(now: number) {
+  const seconds = Math.max(0, Math.ceil((ULTRA_DEADLINE - now) / 1000))
+  const format = (n: number) => String(n).padStart(2, '0')
+  return seconds === 0 ? 'WINDOW CLOSED' : [
+    Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60,
+  ].map(format).join(':')
+}
+
 function DsePreview({ onClose, now }: { onClose: () => void; now: number }) {
   const [step, setStep] = useState<0 | 1 | 2>(0)
   useEffect(() => {
@@ -101,6 +111,31 @@ export default function Terminal({ onInitiate }: Props) {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.7 }}
     >
+      <div className="section-label" style={{ marginTop: 0 }}>ULTRA SELL // DSE RESEARCH PACKAGE</div>
+      <div className="grid">
+        <div className="card" style={{ gridColumn: '1 / -1', borderColor: 'var(--amber)', cursor: 'default' }}>
+          <div className="cname" style={{ color: 'var(--amber)', fontSize: 'clamp(18px, 4vw, 28px)' }}>ULTRA SELL // HS STOCK OS</div>
+          <div className="meta">
+            <span className="chip">DSE HISTORICAL DATA</span>
+            <span className="chip">LIVE UPDATE PATCH</span>
+            <span className="chip amber">50 STUDIES · TARGET SCOPE</span>
+          </div>
+          <div className="desc">Research software quote preview: historical daily archive (coverage varies), 36 available studies, proposed expansion to 50, and date-qualified market snapshot updates. Data access and licensing subject to confirmation.</div>
+          <div className="foot" style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
+            <div>
+              <span style={{ display: 'block', fontSize: 12, opacity: 0.8 }}>REFERENCE QUOTE</span>
+              <span className="price-tag"><del style={{ fontSize: 18, opacity: 0.7, marginRight: 12 }}>$1,400</del><strong style={{ fontSize: 'clamp(32px, 5vw, 52px)', color: 'var(--amber)' }}>$930</strong><em>USD</em></span>
+              <div className="meta"><span className="chip amber">PROPOSED DISCOUNT $470 · 33.6%</span></div>
+            </div>
+            <div style={{ textAlign: 'right', marginLeft: 'auto' }}>
+              <div style={{ fontSize: 12, opacity: 0.8 }}>QUOTE WINDOW · DHAKA TIME</div>
+              <div className="price-tag" style={{ fontSize: 'clamp(20px, 4vw, 30px)', color: 'var(--amber)' }} aria-live="off">{ultraTime(now)}</div>
+            </div>
+          </div>
+          <div className="desc" style={{ marginTop: 10, marginBottom: 0, fontSize: 12 }}>Illustrative quote only · no payment or order. Third-party data rights not included.</div>
+        </div>
+      </div>
+
       <Hud />
 
       <div className="masthead">
